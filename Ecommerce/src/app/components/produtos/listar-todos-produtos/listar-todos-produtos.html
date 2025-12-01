@@ -1,0 +1,86 @@
+<!-- listar-todos-produtos.component.html -->
+<div class="container-catalogo">
+  <div class="header">
+    <h1>🛍️ Catálogo de Produtos</h1>
+    <div class="acoes-header">
+      <button (click)="recarregar()" class="btn-recarregar" [disabled]="loading">
+        🔄 Atualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensagem de Sucesso -->
+  <div *ngIf="mensagemSucesso" class="alert-sucesso">
+    ✅ {{ mensagemSucesso }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Carregando catálogo...</p>
+  </div>
+
+  <!-- Erro -->
+  <div *ngIf="erro && !loading" class="alert-erro">
+    <span>⚠️ {{ erro }}</span>
+    <button (click)="recarregar()" class="btn-tentar-novamente">
+      Tentar Novamente
+    </button>
+  </div>
+
+  <!-- Lista de Produtos -->
+  <div *ngIf="!loading && !erro && produtos.length > 0" class="produtos-grid">
+    <div *ngFor="let produto of produtos" class="produto-card">
+      <div class="produto-header">
+        <h3>{{ produto.nome }}</h3>
+        <span class="badge-categoria">{{ produto.categoria }}</span>
+      </div>
+      
+      <div class="produto-info">
+        <div class="info-item">
+          <span class="label">Fornecedor:</span>
+          <span class="valor">{{ produto.fornecedor }}</span>
+        </div>
+        
+        <div class="info-item destaque">
+          <span class="label">Preço:</span>
+          <span class="valor preco">R$ {{ produto.preco | number:'1.2-2' }}</span>
+        </div>
+        
+        <div class="info-item" [class.sem-estoque]="produto.quantidade === 0">
+          <span class="label">Disponível:</span>
+          <span class="valor">
+            {{ produto.quantidade > 0 ? produto.quantidade + ' unidades' : 'SEM ESTOQUE' }}
+          </span>
+        </div>
+        
+        <div class="info-item">
+          <span class="label">Data de Compra:</span>
+          <span class="valor">{{ produto.dataCompra | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+      
+      <!-- 🛒 BOTÃO DE COMPRAR -->
+      <div class="produto-acoes">
+        <button 
+          (click)="adicionarAoCarrinho(produto)" 
+          class="btn-comprar"
+          [disabled]="produto.quantidade === 0"
+          [class.btn-sem-estoque]="produto.quantidade === 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M9 2L7.17 4H3C2.45 4 2 4.45 2 5V19C2 19.55 2.45 20 3 20H21C21.55 20 22 19.55 22 19V5C22 4.45 21.55 4 21 4H16.83L15 2H9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 11V17M9 14H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          {{ produto.quantidade > 0 ? '🛒 Adicionar ao Carrinho' : '❌ Sem Estoque' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensagem quando não há produtos -->
+  <div *ngIf="!loading && !erro && produtos.length === 0" class="sem-produtos">
+    <div class="icone">📦</div>
+    <h2>Catálogo Vazio</h2>
+    <p>Nenhum produto disponível no momento.</p>
+  </div>
+</div>

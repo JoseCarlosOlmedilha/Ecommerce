@@ -1,0 +1,129 @@
+<div class="buscar-estado-container">
+  <div class="header">
+    <h1>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      Buscar Clientes por Estado
+    </h1>
+    <p class="subtitulo">Selecione um estado para visualizar os clientes cadastrados</p>
+  </div>
+
+  <!-- Formulário de Busca -->
+  <div class="busca-card">
+    <div class="busca-form">
+      <div class="form-group">
+        <label for="estado">Selecione o Estado</label>
+        <select 
+          id="estado" 
+          [(ngModel)]="ufSelecionada" 
+          class="select-estado"
+          [disabled]="carregando">
+          <option value="">-- Selecione um estado --</option>
+          <option *ngFor="let estado of estados" [value]="estado.sigla">
+            {{ estado.nome }} ({{ estado.sigla }})
+          </option>
+        </select>
+      </div>
+
+      <div class="botoes-busca">
+        <button 
+          (click)="buscar()" 
+          [disabled]="!ufSelecionada || carregando"
+          class="btn btn-buscar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span *ngIf="!carregando">Buscar</span>
+          <span *ngIf="carregando">Buscando...</span>
+        </button>
+
+        <button 
+          (click)="limpar()" 
+          [disabled]="carregando"
+          class="btn btn-limpar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          Limpar
+        </button>
+      </div>
+    </div>
+
+    <!-- Erro -->
+    <div *ngIf="erro" class="alert-erro">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+      <span>{{ erro }}</span>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="carregando" class="loading-container">
+    <div class="spinner"></div>
+    <p>Buscando clientes em {{ getNomeEstado(ufSelecionada) }}...</p>
+  </div>
+
+  <!-- Resultados -->
+  <div *ngIf="pesquisaRealizada && !carregando && !erro" class="resultados-container">
+    <!-- Header de Resultados -->
+    <div class="resultados-header">
+      <h2>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Resultados para {{ getNomeEstado(ufSelecionada) }}
+      </h2>
+      <span class="contador">{{ clientes.length }} cliente(s) encontrado(s)</span>
+    </div>
+
+    <!-- Sem Resultados -->
+    <div *ngIf="clientes.length === 0" class="vazio">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <p>Nenhum cliente encontrado em {{ getNomeEstado(ufSelecionada) }}</p>
+    </div>
+
+    <!-- Cards de Clientes -->
+    <div *ngIf="clientes.length > 0" class="clientes-grid">
+      <div *ngFor="let cliente of clientes" class="cliente-card">
+        <div class="card-header">
+          <div class="avatar">{{ cliente.nome.charAt(0).toUpperCase() }}</div>
+          <div class="cliente-info">
+            <h3>{{ cliente.nome }}</h3>
+            <p class="cpf">CPF: {{ formatarCPF(cliente.cpf) }}</p>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <div class="info-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <span>{{ cliente.email }}</span>
+          </div>
+          
+          <div class="info-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>{{ cliente.cidade }} - {{ cliente.uf }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

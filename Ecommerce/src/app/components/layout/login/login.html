@@ -1,0 +1,167 @@
+<div class="login-container">
+  <!-- Efeitos de fundo -->
+  <div class="background-effects">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-3"></div>
+
+      <div class="col-lg-6 centralizar topo">
+        <div class="card login-card">
+          <div class="card-body">
+            
+            <!-- Header -->
+            <div class="login-header">
+              <h1 class="brand-title">Street Nine</h1>
+              <h3 class="text-center mb-4 auth-title">Autentique-se</h3>
+              <div class="header-line"></div>
+            </div>
+
+            <form [formGroup]="loginForm" (ngSubmit)="logar()">
+              
+              <!-- Campo de Login -->
+              <div class="form-group">
+                <label class="form-label">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Login
+                </label>
+                
+                <!-- Input sem a mensagem de erro dentro -->
+                <mdb-form-control>
+                  <input 
+                    mdbInput 
+                    type="text" 
+                    id="usuario" 
+                    class="form-control custom-input" 
+                    formControlName="login"
+                    [class.is-invalid]="loginControl?.invalid && loginControl?.touched"
+                    placeholder="Digite seu usuário"
+                  />
+                </mdb-form-control>
+              </div>
+
+              <!-- Mensagem de erro do Login - TOTALMENTE FORA -->
+              <div *ngIf="loginControl?.invalid && loginControl?.touched" class="error-message-external">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span *ngIf="loginControl?.errors?.['required']">Login é obrigatório</span>
+                <span *ngIf="loginControl?.errors?.['minlength']">Login deve ter no mínimo 3 caracteres</span>
+              </div>
+
+              <!-- Campo de Senha -->
+              <div class="form-group">
+                <label class="form-label">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7 11V7C7 5.67392 7.52678 4.40215 8.46447 3.46447C9.40215 2.52678 10.6739 2 12 2C13.3261 2 14.5979 2.52678 15.5355 3.46447C16.4732 4.40215 17 5.67392 17 7V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Senha
+                </label>
+                
+                <!-- Input sem a mensagem de erro dentro -->
+                <mdb-form-control>
+                  <input 
+                    mdbInput 
+                    type="password" 
+                    id="senha" 
+                    class="form-control custom-input" 
+                    formControlName="senha"
+                    [class.is-invalid]="senhaControl?.invalid && senhaControl?.touched"
+                    placeholder="Digite sua senha"
+                  />
+                </mdb-form-control>
+              </div>
+
+              <!-- Mensagem de erro da Senha - TOTALMENTE FORA -->
+              <div *ngIf="senhaControl?.invalid && senhaControl?.touched" class="error-message-external">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span *ngIf="senhaControl?.errors?.['required']">Senha é obrigatória</span>
+                <span *ngIf="senhaControl?.errors?.['minlength']">Senha deve ter no mínimo 6 caracteres</span>
+              </div>
+
+              <!-- Mensagem de Erro Geral -->
+              <div *ngIf="errorMessage" class="alert-error mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>{{ errorMessage }}</span>
+              </div>
+
+              <!-- Botões -->
+              <div class="d-grid gap-2 mb-3 mt-4">
+                <!-- Botão de Login -->
+                <button 
+                  type="submit" 
+                  class="btn btn-login" 
+                  mdbRipple
+                  [disabled]="isLoading"
+                  [class.loading]="isLoading"
+                >
+                  <span *ngIf="!isLoading" class="btn-content">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                      <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M10 17L15 12L10 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M15 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Acessar
+                  </span>
+                  <span *ngIf="isLoading" class="btn-loading">
+                    <div class="spinner"></div>
+                    Carregando...
+                  </span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Separador -->
+            <div class="text-center my-3 separator">
+              <span class="separator-text">ou</span>
+              <div class="separator-line"></div>
+            </div>
+
+            <!-- Botão de Cadastro -->
+            <div class="d-grid">
+              <button 
+                type="button" 
+                class="btn btn-cadastro" 
+                mdbRipple
+                (click)="irParaCadastro()"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M16 21V19C16 17.9391 15.5786 16.9217 14.8284 16.1716C14.0783 15.4214 13.0609 15 12 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M8.5 11C10.7091 11 12.5 9.20914 12.5 7C12.5 4.79086 10.7091 3 8.5 3C6.29086 3 4.5 4.79086 4.5 7C4.5 9.20914 6.29086 11 8.5 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M20 8V14M23 11H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Cadastrar-se
+              </button>
+            </div>
+
+            <div class="text-center mt-3 footer-text">
+              <small>Não tem uma conta? <span class="highlight">Cadastre-se agora!</span></small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3"></div>
+    </div>
+  </div>
+
+  <!-- Partículas decorativas -->
+  <div class="particles">
+    <div class="particle" *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]"></div>
+  </div>
+</div>

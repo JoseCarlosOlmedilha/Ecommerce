@@ -1,0 +1,201 @@
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">Street Nine</a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      (click)="basicNavbar.toggle()"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <div
+      class="collapse navbar-collapse"
+      id="navbarSupportedContent"
+      mdbCollapse
+      #basicNavbar="mdbCollapse"
+    >
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link active" aria-current="page" routerLink="/pagina-inicial">Início</a>
+        </li>
+        
+        <!-- 👇 SUBMENU DE CLIENTES (apenas se estiver logado) -->
+        <li class="nav-item dropdown" *ngIf="usuarioLogado">
+          <a 
+            class="nav-link dropdown-toggle" 
+            role="button" 
+            (click)="toggleClienteMenu(); $event.stopPropagation()"
+            [attr.aria-expanded]="clienteMenuAberto"
+            style="cursor: pointer;">
+            <i class="fas fa-users"></i> Clientes
+          </a>
+          
+          <ul class="dropdown-menu" *ngIf="clienteMenuAberto">
+            <li>
+              <!-- 👇 ROTA ALTERADA AQUI -->
+              <a class="dropdown-item" routerLink="/cadastro-com-menu" (click)="fecharClienteMenu()">
+                <i class="fas fa-user-plus"></i> Cadastrar Cliente
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a class="dropdown-item" routerLink="/clientes/listar" (click)="fecharClienteMenu()">
+                <i class="fas fa-list"></i> Listar Todos
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/clientes/buscar-por-estado" (click)="fecharClienteMenu()">
+                <i class="fas fa-map-marker-alt"></i> Buscar por Estado
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a class="dropdown-item" routerLink="/editar-perfil" (click)="fecharClienteMenu()">
+                <i class="fas fa-user-edit"></i> Editar Meu Perfil
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Mostra CADASTRO apenas se NÃO estiver logado -->
+        <li class="nav-item" *ngIf="!usuarioLogado">
+          <a class="nav-link" routerLink="/cadastro">Cadastro</a>
+        </li>
+        
+        <!-- 👇 NOVO: SUBMENU DE PRODUTOS -->
+        <li class="nav-item dropdown">
+          <a 
+            class="nav-link dropdown-toggle" 
+            role="button" 
+            (click)="toggleProdutoMenu(); $event.stopPropagation()"
+            [attr.aria-expanded]="produtoMenuAberto"
+            style="cursor: pointer;">
+            <i class="fas fa-box"></i> Produtos
+          </a>
+          
+          <ul class="dropdown-menu" *ngIf="produtoMenuAberto">
+            <li>
+              <a class="dropdown-item" routerLink="/produtos" (click)="fecharProdutoMenu()">
+                <i class="fas fa-shopping-bag"></i> Ver Catálogo
+              </a>
+            </li>
+            
+            <!-- 👇 Cadastrar Produto (apenas se logado e admin) -->
+            <li *ngIf="usuarioLogado">
+              <hr class="dropdown-divider" />
+            </li>
+            <li *ngIf="usuarioLogado">
+              <a class="dropdown-item" routerLink="/produtos/cadastrar" (click)="fecharProdutoMenu()">
+                <i class="fas fa-plus-circle"></i> Cadastrar Produto
+              </a>
+            </li>
+            <li *ngIf="usuarioLogado">
+              <a class="dropdown-item" routerLink="/produtos/listar" (click)="fecharProdutoMenu()">
+                <i class="fas fa-list"></i> Gerenciar Produtos
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Botão de Login (se não estiver logado) -->
+        <li class="nav-item" *ngIf="!usuarioLogado">
+          <a class="nav-link" routerLink="/login">Login</a>
+        </li>
+
+        <!-- Botão de Sair (se estiver logado) -->
+        <li class="nav-item" *ngIf="usuarioLogado">
+          <a class="nav-link" (click)="logout()" style="cursor: pointer;">
+            <i class="fas fa-sign-out-alt"></i> Sair
+          </a>
+        </li>
+      </ul>
+
+      <!-- Search e Carrinho -->
+      <div class="d-flex align-items-center gap-3">
+        <!-- Search Form -->
+        <form class="d-flex input-group search-form">
+          <input
+            type="search"
+            class="form-control"
+            placeholder="Buscar produtos..."
+            aria-label="Search"
+          />
+          <button class="btn btn-outline-primary" type="button" mdbRipple rippleColor="dark">
+            Buscar
+          </button>
+        </form>
+
+        <!-- Carrinho -->
+        <div class="cart-container" (click)="toggleCart()">
+          <button class="btn-cart" type="button">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M9 2L7.17 4H3C2.45 4 2 4.45 2 5V19C2 19.55 2.45 20 3 20H21C21.55 20 22 19.55 22 19V5C22 4.45 21.55 4 21 4H16.83L15 2H9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 11V17M15 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="cart-badge" *ngIf="carrinhoCount > 0">{{ carrinhoCount }}</span>
+          </button>
+
+          <!-- Dropdown do Carrinho -->
+          <div class="cart-dropdown" *ngIf="mostrarCarrinho" (click)="$event.stopPropagation()">
+            <div class="cart-header">
+              <h5>Meu Carrinho</h5>
+              <button class="btn-close-cart" (click)="toggleCart()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Produtos no Carrinho -->
+            <div class="cart-items" *ngIf="carrinhoItems.length > 0">
+              <div class="cart-item" *ngFor="let item of carrinhoItems">
+                <img [src]="item.imagemUrl || 'assets/images/produto-default.jpg'" [alt]="item.nome">
+                <div class="cart-item-info">
+                  <h6>{{ item.nome }}</h6>
+                  <p class="cart-item-price">R$ {{ item.preco | number:'1.2-2' }}</p>
+                  <div class="cart-item-quantity">
+                    <button (click)="diminuirQuantidade(item)">-</button>
+                    <span>{{ item.quantidade }}</span>
+                    <button (click)="aumentarQuantidade(item)">+</button>
+                  </div>
+                </div>
+                <button class="btn-remove-item" (click)="removerItem(item)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Carrinho Vazio -->
+            <div class="cart-empty" *ngIf="carrinhoItems.length === 0">
+              <svg width="80" height="80" viewBox="0 0 24 24" fill="none">
+                <path d="M9 2L7.17 4H3C2.45 4 2 4.45 2 5V19C2 19.55 2.45 20 3 20H21C21.55 20 22 19.55 22 19V5C22 4.45 21.55 4 21 4H16.83L15 2H9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <p>Seu carrinho está vazio</p>
+            </div>
+
+            <!-- Footer do Carrinho -->
+            <div class="cart-footer" *ngIf="carrinhoItems.length > 0">
+              <div class="cart-total">
+                <span>Total:</span>
+                <strong>R$ {{ calcularTotal() | number:'1.2-2' }}</strong>
+              </div>
+              <button class="btn-finalizar" (click)="finalizarCompra()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Finalizar Compra
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

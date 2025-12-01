@@ -1,0 +1,178 @@
+<div class="container">
+  <!-- Loading -->
+  <div *ngIf="loadingProduto" class="loading-container">
+    <div class="spinner-large"></div>
+    <p>Carregando produto...</p>
+  </div>
+
+  <!-- Conteúdo -->
+  <div *ngIf="!loadingProduto" class="card">
+    <div class="card-header">
+      <div class="header-content">
+        <button class="btn-back" (click)="voltarParaLista()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Voltar
+        </button>
+        <h2>Editar Produto #{{ produtoId }}</h2>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <!-- Mensagens -->
+      <div *ngIf="mensagemSucesso" class="alert alert-success">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        {{ mensagemSucesso }}
+      </div>
+
+      <div *ngIf="mensagemErro" class="alert alert-error">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+        {{ mensagemErro }}
+      </div>
+
+      <!-- Formulário -->
+      <form [formGroup]="produtoForm" (ngSubmit)="atualizarProduto()">
+        
+        <div class="form-group">
+          <label for="nome">Nome *</label>
+          <input 
+            type="text" 
+            id="nome" 
+            formControlName="nome"
+            class="form-control"
+            placeholder="Ex: Casaco de Inverno"
+            [class.input-error]="campoInvalido('nome')"
+          />
+          <span *ngIf="campoInvalido('nome')" class="error-message">
+            {{ obterMensagemErro('nome') }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="fornecedor">Fornecedor *</label>
+          <input 
+            type="text" 
+            id="fornecedor" 
+            formControlName="fornecedor"
+            class="form-control"
+            placeholder="Ex: Fashion Company LTDA"
+            [class.input-error]="campoInvalido('fornecedor')"
+          />
+          <span *ngIf="campoInvalido('fornecedor')" class="error-message">
+            {{ obterMensagemErro('fornecedor') }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="categoria">Estação Climática (Categoria) *</label>
+          <select 
+            id="categoria" 
+            formControlName="categoria"
+            class="form-control"
+            [class.input-error]="campoInvalido('categoria')"
+          >
+            <option value="">Selecione uma estação</option>
+            <option *ngFor="let estacao of estacoes" [value]="estacao.valor">
+              {{ estacao.label }}
+            </option>
+          </select>
+          <span *ngIf="campoInvalido('categoria')" class="error-message">
+            {{ obterMensagemErro('categoria') }}
+          </span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="preco">Preço *</label>
+            <input 
+              type="number" 
+              id="preco" 
+              formControlName="preco"
+              class="form-control"
+              placeholder="0.00"
+              step="0.01"
+              min="0.01"
+              [class.input-error]="campoInvalido('preco')"
+            />
+            <span *ngIf="campoInvalido('preco')" class="error-message">
+              {{ obterMensagemErro('preco') }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="quantidade">Quantidade *</label>
+            <input 
+              type="number" 
+              id="quantidade" 
+              formControlName="quantidade"
+              class="form-control"
+              placeholder="1"
+              min="1"
+              [class.input-error]="campoInvalido('quantidade')"
+            />
+            <span *ngIf="campoInvalido('quantidade')" class="error-message">
+              {{ obterMensagemErro('quantidade') }}
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="dataCompra">Data de Compra *</label>
+          <input 
+            type="date" 
+            id="dataCompra" 
+            formControlName="dataCompra"
+            class="form-control"
+            [max]="dataMaxima"
+            [class.input-error]="campoInvalido('dataCompra')"
+          />
+          <span *ngIf="campoInvalido('dataCompra')" class="error-message">
+            {{ obterMensagemErro('dataCompra') }}
+          </span>
+          <small class="helper-text">A data deve estar no passado</small>
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="loading"
+          >
+            <span *ngIf="loading" class="spinner"></span>
+            <svg *ngIf="!loading" width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span *ngIf="loading">Atualizando...</span>
+            <span *ngIf="!loading">Atualizar Produto</span>
+          </button>
+
+          <button 
+            type="button" 
+            class="btn btn-danger"
+            (click)="desativarProduto()"
+            [disabled]="loading"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Desativar Produto
+          </button>
+
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="voltarParaLista()"
+            [disabled]="loading"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
